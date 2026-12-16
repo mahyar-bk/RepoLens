@@ -20,7 +20,7 @@ function openRepo() {
       icon("folder-open") +
       'Open local folder</button><button class="box wide" data-act="demo">' +
       icon("box") +
-      "Explore demo</button><button class='box wide' data-act='hamarz'>Explore HamArz · Android on GitHub</button><p>Up to 300 files · 220 KB per file</p><p>Android · Java · Kotlin · XML · Gradle · C/C++ · C# · Rust · Go · PHP · Dart &amp; Flutter · Swift · JS/TS · Python · CSS · HTML · JSON</p>",
+      "Explore demo</button><p>Up to 300 files · 220 KB per file</p><p>Android · Java · Kotlin · XML · Gradle · C/C++ · C# · Rust · Go · PHP · Dart &amp; Flutter · Swift · JS/TS · Python · CSS · HTML · JSON</p>",
   );
   $("form").onsubmit = (e) => {
     e.preventDefault();
@@ -214,8 +214,6 @@ function stats() {
 }
 function act(action, id) {
   switch (action) {
-    case "hamarz":
-      return github("mahyar-bk/HamArz");
     case "android":
       return androidInfo();
     case "open":
@@ -341,5 +339,3 @@ document
   .querySelectorAll("[data-i]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.i)));
 sample();
-if (new URLSearchParams(location.search).get("example") === "hamarz")
-  act("hamarz");
