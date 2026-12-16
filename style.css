@@ -128,7 +128,8 @@ select {
   padding: 0 13px;
   border-radius: 8px;
 }
-.box:has(> svg:only-child) {
+.box.icon-only {
+  flex-shrink: 0;
   padding: 0;
   width: 36px;
 }
@@ -435,8 +436,16 @@ dialog::backdrop {
 dialog section:last-child {
   border: none;
 }
-dialog .wide {
+dialog .wide,
+aside .box[data-act="source"] {
   width: 100%;
+  min-height: 38px;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+  line-height: 1.4;
+}
+dialog .wide {
   margin-top: 12px;
 }
 #results {
