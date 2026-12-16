@@ -10,6 +10,23 @@ const palette = [
   "#97ddff",
   "#cfad8c",
 ];
+const androidIcons = {
+  Components: "cpu",
+  Source: "code",
+  Layouts: "layers",
+  Drawables: "box",
+  Resources: "folder",
+  Build: "wrench",
+  Tests: "check",
+};
+function moduleIcon(g) {
+  return (
+    (db.android &&
+      Object.hasOwn(androidIcons, g.name) &&
+      androidIcons[g.name]) ||
+    glyphs[g.id]
+  );
+}
 const glyphs = [
   "route",
   "layers",
@@ -281,7 +298,7 @@ function draw() {
         c +
         '" fill-opacity=".16"/>' +
         icon(
-          g ? glyphs[g.id] : "box",
+          g ? moduleIcon(g) : "box",
           r,
           'x="' + -r / 2 + '" y="' + -r / 2 + '"',
         );
@@ -295,7 +312,11 @@ function draw() {
         caption(
           g
             ? g.items.length + (g.items.length === 1 ? " file" : " files")
-            : "Entry point",
+            : db.android?.launcher === db.entry
+              ? "Launcher activity"
+              : db.entry.name === "AndroidManifest.xml"
+                ? "Manifest"
+                : "Entry point",
           r + (entry ? 49 : 42),
           12,
           entry ? c : "#a4b2c8",

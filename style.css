@@ -5,6 +5,32 @@
 * {
   box-sizing: border-box;
 }
+.android-card {
+  display: flex;
+  background: linear-gradient(112deg, #12312d, #0f2227);
+  width: 100%;
+  margin-top: 18px;
+  border: 1px solid #20504a;
+  color: #71f1cc;
+  padding: 12px 10px;
+  justify-content: flex-start;
+}
+.android-card svg:last-child,
+.relation svg:last-child:not(:only-child) {
+  margin-left: auto;
+}
+.android-card small,
+.relation small {
+  display: block;
+  color: #9eb0c3;
+  font-size: 11px;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.item.relation {
+  height: 48px;
+}
 :root {
   color-scheme: dark;
   --base: #090d15;

@@ -1,3 +1,16 @@
+const mediaPath =
+  /(?:^|\/)res\/(?:mipmap|drawable|raw|font)(?:-[^/]+)?\/[^/]+\.(?:png|webp|jpg|gif|jpeg|ttf|otf|mp3|wav)$/i;
+function priority(path) {
+  if (
+    /(?:AndroidManifest\.xml|\.gradle(?:\.kts)?|go\.mod|pubspec\.yaml)$/.test(
+      path,
+    )
+  )
+    return -2;
+  if (/\/(?:test|androidTest)\//.test(path)) return 3;
+  if (/(?:^|\/)(?:src\/main\/(?:java|kotlin)|lib)\//.test(path)) return -1;
+  return 0;
+}
 let controller;
 const limit = 300;
 function openRepo() {
@@ -7,7 +20,7 @@ function openRepo() {
       icon("folder-open") +
       'Open local folder</button><button class="box wide" data-act="demo">' +
       icon("box") +
-      "Explore demo</button><p>Up to 300 files · JS, TS, Python, CSS, HTML and JSON · 220 KB per file</p>",
+      "Explore demo</button><button class='box wide' data-act='hamarz'>Explore HamArz · Android on GitHub</button><p>Up to 300 files · 220 KB per file</p><p>Android · Java · Kotlin · XML · Gradle · C/C++ · C# · Rust · Go · PHP · Dart &amp; Flutter · Swift · JS/TS · Python · CSS · HTML · JSON</p>",
   );
   $("form").onsubmit = (e) => {
     e.preventDefault();
@@ -67,7 +80,11 @@ async function github(input) {
     );
     const paths = tree.tree
       .filter((f) => f.type === "blob" && eligible(f.path, f.size))
-      .sort((a, b) => a.path.split("/").length - b.path.split("/").length);
+      .sort(
+        (a, b) =>
+          priority(a.path) - priority(b.path) ||
+          a.path.split("/").length - b.path.split("/").length,
+      );
     const sources = [],
       count = Math.min(limit, paths.length);
     let i = 0,
@@ -98,10 +115,17 @@ async function github(input) {
         }
       }),
     );
+    if (!signal.aborted && count && skipped === count)
+      throw Error(
+        "GitHub listed the files, but all downloads failed. Check access to raw.githubusercontent.com or open a local folder.",
+      );
     if (!signal.aborted)
       load(sources.filter(Boolean), {
         name,
         branch: info.default_branch,
+        assetPaths: tree.tree
+          .filter((x) => x.type === "blob" && mediaPath.test(x.path))
+          .map((x) => x.path),
         note: [
           tree.truncated || paths.length > count
             ? "Partial repository · first 300 eligible files."
@@ -122,20 +146,26 @@ $("#folder").onchange = async (e) => {
   const signal = busy();
   try {
     const name = files[0].webkitRelativePath.split("/")[0];
-    const paths = files.filter((f) =>
-      eligible(f.webkitRelativePath.slice(name.length + 1), f.size),
-    );
+    const paths = files
+      .filter((f) =>
+        eligible(f.webkitRelativePath.slice(name.length + 1), f.size),
+      )
+      .sort(
+        (a, b) =>
+          priority(a.webkitRelativePath) - priority(b.webkitRelativePath),
+      );
     const sources = await Promise.all(
-      paths
-        .slice(0, limit)
-        .map(async (f) => ({
-          path: f.webkitRelativePath.slice(name.length + 1),
-          code: await f.text(),
-        })),
+      paths.slice(0, limit).map(async (f) => ({
+        path: f.webkitRelativePath.slice(name.length + 1),
+        code: await f.text(),
+      })),
     );
     if (!signal.aborted)
       load(sources, {
         local: true,
+        assetPaths: files
+          .map((f) => f.webkitRelativePath.slice(name.length + 1))
+          .filter((p) => mediaPath.test(p)),
         name,
         branch: "Local",
         note:
@@ -184,6 +214,10 @@ function stats() {
 }
 function act(action, id) {
   switch (action) {
+    case "hamarz":
+      return github("mahyar-bk/HamArz");
+    case "android":
+      return androidInfo();
     case "open":
       return openRepo();
     case "demo":
@@ -307,3 +341,5 @@ document
   .querySelectorAll("[data-i]")
   .forEach((i) => (i.outerHTML = icon(i.dataset.i)));
 sample();
+if (new URLSearchParams(location.search).get("example") === "hamarz")
+  act("hamarz");

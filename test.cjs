@@ -3,7 +3,12 @@ const fs = require("node:fs"),
   test = require("node:test"),
   assert = require("node:assert/strict");
 const context = vm.createContext({});
-for (const f of ["vendor/parser.js", "analyze.js"])
+for (const f of [
+  "vendor/parser.js",
+  "languages.js",
+  "android.js",
+  "analyze.js",
+])
   vm.runInContext(fs.readFileSync(__dirname + "/" + f, "utf8"), context);
 const { analyze, demo, importPath } = context;
 

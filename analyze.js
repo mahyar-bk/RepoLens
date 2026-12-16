@@ -1,8 +1,8 @@
 const supported = /\.(?:[cm]?[jt]sx?|html|py|css|scss|json)$/i;
 function eligible(path, size) {
   return (
-    supported.test(path) &&
-    !/(^|\/)(?:\.git|\.next|node_modules|coverage|vendor|dist|build|\.venv|__pycache__|package-lock\.json|.*\.min\.js)(\/|$)/.test(
+    (supported.test(path) || !!languageOf(path)) &&
+    !/(^|\/)(?:\.git|\.next|node_modules|\.gradle|\.idea|\.dart_tool|target|obj|Pods|coverage|vendor|dist|build|\.venv|__pycache__|package-lock\.json|.*\.min\.js)(\/|$)/.test(
       path,
     ) &&
     size <= 220000
@@ -11,7 +11,8 @@ function eligible(path, size) {
 function parseFile(path, code) {
   const ext = path.split(".").pop().toLowerCase();
   const language =
-    ext === "html"
+    languageOf(path) ||
+    (ext === "html"
       ? "HTML"
       : ext === "py"
         ? "Python"
@@ -21,7 +22,7 @@ function parseFile(path, code) {
             ? "CSS"
             : ext.includes("t")
               ? "TypeScript"
-              : "JavaScript";
+              : "JavaScript");
   const f = {
     path,
     code,
@@ -33,7 +34,8 @@ function parseFile(path, code) {
     lines: code.trimEnd().split("\n").length,
     complexity: 1,
   };
-  if (language === "HTML") {
+  if (languageOf(path)) inspectNative(f);
+  else if (language === "HTML") {
     for (const m of code.matchAll(
       /<(?:script|link)\b[^>]*?\s(?:src|href)\s*=\s*["']([^"']+)/gi,
     ))
@@ -127,7 +129,7 @@ function importPath(graph, target) {
   }
   return [];
 }
-function analyze(sources) {
+function analyze(sources, assetPaths = []) {
   const files = sources.map(({ path, code }, id) => ({
     ...parseFile(path, code),
     id,
@@ -180,22 +182,55 @@ function analyze(sources) {
     }
     f.degree = () => f.deps.length + f.users.length;
   }
+  const types = linkLanguages(files, paths);
+  const android = analyzeAndroid(files, paths, types, assetPaths);
+  for (const f of files) {
+    delete f.mask;
+    delete f.text;
+  }
   const rank = (f) =>
     f.deps.length * 2 +
     Math.min(3, f.users.length) +
-    (/^(server|app|main|index)\.(?:[jt]sx?|html|py)$/.test(f.name) ? 25 : 0);
-  const entry = files.slice().sort((a, b) => rank(b) - rank(a))[0];
+    (/^(server|app|main|index|program)\.(?:[jt]sx?|html|py|dart|go|rs|c|cpp|swift|java|kt|php|cs)$/i.test(
+      f.name,
+    )
+      ? 25
+      : 0);
+  const flutterMain = paths.has("pubspec.yaml") && paths.get("lib/main.dart");
+  const entry =
+    flutterMain ||
+    android?.launcher ||
+    android?.manifests[0] ||
+    files.slice().sort((a, b) => rank(b) - rank(a))[0];
   const groups = new Map();
   for (const f of files) {
     if (f === entry) continue;
     const parts = f.path.split("/");
     parts.pop();
     if (parts[0] === "src") parts.shift();
-    const key = parts[0] || "root";
+    const key = flutterMain
+      ? parts[0] === "lib"
+        ? parts[1] || "lib"
+        : parts[0] || "root"
+      : android
+        ? androidGroup(f)
+        : parts[0] || "root";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(f);
   }
   const modules = Array.from(groups, ([name, items]) => ({ name, items }));
+  if (android && !flutterMain) {
+    const order = [
+      "Components",
+      "Source",
+      "Layouts",
+      "Drawables",
+      "Resources",
+      "Build",
+      "Tests",
+    ];
+    modules.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  }
   if (modules.length > 10) {
     modules.sort((a, b) => b.items.length - a.items.length);
     modules.push({
@@ -209,6 +244,7 @@ function analyze(sources) {
   });
   return {
     files,
+    android,
     entry,
     modules,
     edges: files.reduce((s, f) => s + f.deps.length, 0),

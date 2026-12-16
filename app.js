@@ -121,8 +121,11 @@ map.onpointermove = (e) => {
 };
 map.onpointerup = map.onpointercancel = () => (drag = null);
 function load(sources, info) {
-  if (!sources.length) throw Error("No supported source files found.");
-  const next = analyze(sources);
+  if (!sources.length)
+    throw Error(
+      "No eligible sources. Check file types, excluded folders and the 220 KB file limit.",
+    );
+  const next = analyze(sources, info.assetPaths);
   db = next;
   repo = info;
   selected = focus = null;
@@ -141,11 +144,104 @@ function load(sources, info) {
   render();
   dialog.close();
 }
+function androidInfo() {
+  const a = db.android;
+  const row = (f, text, label) =>
+    '<button class="item" data-act="file" data-id="' +
+    f.id +
+    '">' +
+    tile("file", tint(f)) +
+    '<span class="truncate">' +
+    esc(text) +
+    '</span><span class="end">' +
+    esc(label) +
+    "</span></button>";
+  modal(
+    "Android project",
+    '<div class="row"><span class="badge">Android</span><strong class="truncate">' +
+      esc(a.namespaces.join(", ")) +
+      "</strong></div>" +
+      a.sdk.map((v) => "<p>SDK · " + esc(v) + "</p>").join("") +
+      '<div class="metrics">' +
+      metric(a.components.length, "Components") +
+      metric(
+        db.files.filter(
+          (f) => f.path.includes("/layout") && f.language === "XML",
+        ).length,
+        "Layouts",
+      ) +
+      metric(a.assets, "Linked assets") +
+      "</div><br>" +
+      a.manifests.map((f) => row(f, f.name, f.root)).join("") +
+      "<br><h3>Manifest components</h3>" +
+      a.components
+        .map((c) => {
+          const tag =
+            (c.launch ? "Launcher" : c.tag) +
+            (c.exported === "true" ? " · exported" : "");
+          return c.id === undefined
+            ? "<p>" + esc(c.name) + " · unresolved</p>"
+            : row(db.files[c.id], c.name, tag);
+        })
+        .join("") +
+      "<br><h3>Declared permissions</h3>" +
+      a.permissions.map((p) => "<p>" + esc(p) + "</p>").join("") +
+      (a.composables.length
+        ? "<br><h3>Compose functions</h3>" +
+          a.composables
+            .map((c) => row(db.files[c.id], c.name, db.files[c.id].name))
+            .join("")
+        : "") +
+      (a.libraries.length
+        ? "<details><summary>Gradle libraries · " +
+          a.libraries.length +
+          "</summary>" +
+          a.libraries.map((lib) => "<p>" + esc(lib) + "</p>").join("") +
+          "</details>"
+        : "") +
+      "<p>Source manifests only. Build variants and merged manifests may differ.</p>",
+  );
+}
+function dependencyRow(f, other, outgoing) {
+  const reasons = outgoing ? f.reasons?.[other.id] : other.reasons?.[f.id];
+  if (!reasons) return fileRow(other, true);
+  return (
+    '<button class="item relation" data-act="file" data-id="' +
+    other.id +
+    '" title="' +
+    esc(other.path + " · " + reasons.join(", ")) +
+    '">' +
+    tile("file", tint(other)) +
+    '<span class="truncate">' +
+    esc(other.name) +
+    "<small>" +
+    esc(reasons.at(-1)) +
+    "</small></span>" +
+    icon("right", 13) +
+    "</button>"
+  );
+}
 function overview() {
   const count = db.files.length;
   const langs = {};
   for (const f of db.files) langs[f.language] = (langs[f.language] || 0) + 1;
   const colors = {
+    Java: "#f89842",
+    Kotlin: "#b17aff",
+    "Kotlin Script": "#ba89ef",
+    Gradle: "#68cec2",
+    "Gradle Kotlin": "#948bff",
+    XML: "#65cbf7",
+    C: "#81a7c7",
+    "C++": "#669dff",
+    "C#": "#a483fa",
+    Go: "#4fdae3",
+    Rust: "#ffa689",
+    PHP: "#939fef",
+    Swift: "#fe8466",
+    Dart: "#43c6ec",
+    Protobuf: "#f3ce61",
+    "Project config": "#92abbe",
     HTML: "#f67857",
     TypeScript: "#669dff",
     JavaScript: "#f6d565",
@@ -160,7 +256,7 @@ function overview() {
         '<button class="item" data-act="group" data-id="' +
         g.id +
         '">' +
-        tile(glyphs[g.id], palette[g.id]) +
+        tile(moduleIcon(g), palette[g.id]) +
         '<span class="truncate">' +
         esc(g.name) +
         '</span><span class="end">' +
@@ -184,6 +280,17 @@ function overview() {
     metric(db.edges, "Dependencies") +
     metric(db.modules.length, "Modules") +
     "</div>" +
+    (db.android
+      ? '<button class="android-card" data-act="android">' +
+        icon("cpu", 20) +
+        '<span class="truncate">Android project<small>' +
+        esc(db.android.launcher?.name || "View manifest") +
+        " · " +
+        db.android.components.length +
+        " components</small></span>" +
+        icon("right", 15) +
+        "</button>"
+      : "") +
     (repo.note ? "<p>" + esc(repo.note) + "</p>" : "") +
     (failed ? "<p>" + failed + " files with parse errors</p>" : "") +
     "</section>" +
@@ -243,7 +350,10 @@ function details() {
   html +=
     "<p>" +
     esc(f.path) +
-    '</p><div class="metrics">' +
+    '</p><span class="badge">' +
+    esc(f.language) +
+    (f.component ? " · " + esc(f.component) : "") +
+    '</span><div class="metrics">' +
     metric(f.lines, "Lines") +
     metric(f.symbols.length, "Symbols") +
     metric(f.complexity, "Complexity") +
@@ -273,12 +383,17 @@ function details() {
       "</section>";
   }
   for (const [name, ids] of [
-    ["Imports", f.deps],
-    ["Imported by", f.users],
+    ["Dependencies", f.deps],
+    ["Used by", f.users],
   ])
     html +=
       heading(name + " · " + ids.length) +
-      ids.map((id) => fileRow(db.files[id], true)).join("") +
+      ids.map((id) => dependencyRow(f, db.files[id], ids === f.deps)).join("") +
+      "</section>";
+  if (f.assets?.length)
+    html +=
+      heading("Resource files · " + f.assets.length) +
+      f.assets.map((p) => "<p>" + esc(p) + "</p>").join("") +
       "</section>";
   if (f.symbols.length)
     html +=
@@ -320,6 +435,7 @@ function render() {
   $("#rail").innerHTML =
     btn("home", "graph", "Dependency map", "rail") +
     btn("browse", "folder", "File explorer", "rail") +
+    (db.android ? btn("android", "cpu", "Android project", "rail") : "") +
     btn("stats", "chart", "Code insights", "rail") +
     '<div style="flex:1"></div>' +
     btn("options", "settings", "Preferences", "rail") +
@@ -442,8 +558,8 @@ function search() {
     $("#results").innerHTML =
       db.files
         .filter((f) =>
-          [f.path, ...f.symbols.map((s) => s.name)].some((s) =>
-            s.toLowerCase().includes(q),
+          [f.path, ...(f.assets || []), ...f.symbols.map((s) => s.name)].some(
+            (s) => s.toLowerCase().includes(q),
           ),
         )
         .slice(0, 60)
@@ -496,6 +612,12 @@ function save(type) {
             language: f.language,
             lines: f.lines,
             complexity: f.complexity,
+            assets: f.assets,
+            component: f.component,
+            relationships: f.deps.map((id) => ({
+              target: db.files[id].path,
+              reasons: f.reasons?.[id] || ["Import"],
+            })),
             imports: f.deps.map((id) => db.files[id].path),
             symbols: f.symbols,
           })),
