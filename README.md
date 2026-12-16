@@ -1,2 +1,66 @@
+<div align="center">
+
 # RepoLens
-Explore GitHub repos and local folders as interactive dependency maps. Trace imports, spot complex files and export SVG or JSON. • نقشهٔ تعاملی وابستگی‌های کد، ردیابی مسیر import و بررسی پیچیدگی فایل‌ها در مرورگر
+
+**Explore a codebase through its imports.**  
+**از روی وابستگی‌ها، ساختار پروژه را بشناسید.**
+
+[![Live demo](https://img.shields.io/badge/Explore_the_demo-51edce?style=for-the-badge&logo=github&logoColor=09151b)](https://mahyarbk2.github.io/RepoLens/)
+[![Download](https://img.shields.io/badge/Download_ZIP-202c40?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Mahyarbk2/RepoLens/archive/refs/heads/main.zip)
+
+[English](README.md) · [فارسی](README.fa.md)
+
+[![RepoLens showing six modules and 77 files in the Orbit API demo](preview.png)](https://mahyarbk2.github.io/RepoLens/)
+
+</div>
+
+Where does a request enter this project? Which files depend on the helper you’re about to change? RepoLens turns a public GitHub repository or a local folder into an interactive map you can inspect in your browser.
+
+## Take a guided tour
+
+1. [Launch the demo](https://mahyarbk2.github.io/RepoLens/) and select the purple **routes** hub. Pick a dot to inspect a file.
+2. Press **Ctrl + K**, type `logger`, and choose `src/utils/logger.ts`. Check **Imported by** before changing a shared utility.
+3. Follow **Import path from entry** to see a shortest chain of resolved imports. Select a symbol to jump to its source.
+4. Choose **Open repo** and paste `sindresorhus/is`, a public GitHub URL, or choose **Open local folder**.
+
+The bundled Orbit API is a synthetic example with 77 files and 158 internal links. It runs through the same analyzer as your code.
+
+## Read the map
+
+| Visual | Meaning |
+| --- | --- |
+| Central cube | Suggested entry file based on filename and connections |
+| Colored hubs | Folder groups. Select a hub to explore it |
+| Small dots and spokes | Files and the folders they belong to |
+| Curved connections | Resolved internal dependencies. Inspect a file for direction |
+| Heatmap | Estimated complexity. Green 1–3, orange 4–11, red 12+ |
+
+Complexity starts at one and increases with detected branches. Each hub shows the highest file score in its group. The language bar measures file counts.
+
+Drag to pan, scroll to zoom, press **0** to fit or **Esc** to go back. Switch to **List** to rank files by lines, imports, consumers or complexity. **Export** saves the current map as SVG or all resolved dependencies in the analyzed subset as JSON.
+
+## Run locally
+
+Download the ZIP above, extract it and open `index.html` in a recent Chrome or Edge browser. The demo and local import work offline. No install, account, API key or build step is required.
+
+```sh
+git clone https://github.com/Mahyarbk2/RepoLens.git
+cd RepoLens
+node --test test.cjs
+node portable.cjs RepoLens.html
+```
+
+The last two commands are optional. Use Node.js 22+ for tests and a portable single-file build. For GitHub Pages, serve the repository root from `main`.
+
+## Coverage and limits
+
+- **JavaScript and TypeScript** use Babel for static imports, re-exports, literal dynamic imports, `require` calls and common symbol declarations.
+- **Python, CSS, SCSS and HTML** use pattern matching. JSON files can be dependency targets. Custom aliases, generated paths and external packages may be unresolved. An import chain describes source relationships, not runtime execution.
+- **Up to 300 eligible files**, each up to 220,000 bytes. Generated and dependency directories such as `dist`, `vendor` and `node_modules` are skipped. Dense maps can hide some unselected connections.
+- **Privacy** · Local source stays in browser memory. Imported code is never executed. Public imports contact GitHub’s API and raw content host directly, so rate limits apply. Review filenames and symbol names before sharing exports. For private repositories, use a local checkout.
+
+## Contributing
+
+The parser and resolver live in `analyze.js`, SVG layout in `graph.js`, views in `app.js` and interactions in `events.js`. For a resolver issue, include a minimal file tree, the import statement, and the expected and actual links. Please remove private code and credentials from examples.
+
+Bundled [Babel parser](vendor/parser-LICENSE.txt), [Lucide icons](vendor/lucide-static-LICENSE.txt) and [Inter](vendor/inter-LICENSE.txt) include their respective notices.

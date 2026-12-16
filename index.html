@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RepoLens · Dependency explorer</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="34" height="36" viewBox="0 0 36 36">
+          <path fill="#52f3d0" d="M1 11 18 2l17 9-17 9z" />
+          <path fill="#29cbb8" d="m1 18 5-2.7L18 22l12-6.7 5 2.7-17 9z" />
+          <path fill="#128d90" d="m1 25 5-2.7L18 29l12-6.7 5 2.7-17 9z" /></svg
+        >RepoLens
+      </div>
+      <button id="repo" data-act="open"></button>
+      <button class="search" data-act="search">
+        <i data-i="search"></i><span>Search files...</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="box" data-act="export" title="Export graph">
+        <i data-i="download"></i><span>Export</span>
+      </button>
+      <button class="primary" data-act="open">
+        <i data-i="plus"></i><span>Open repo</span>
+      </button>
+    </header>
+    <main>
+      <nav id="rail"></nav>
+      <section id="workspace">
+        <div id="toolbar">
+          <div>
+            <h1>Dependency map</h1>
+            <div id="subtitle"></div>
+          </div>
+          <div class="switch">
+            <button data-act="map">
+              <i data-i="graph"></i><span>Graph</span></button
+            ><button data-act="table">
+              <i data-i="list"></i><span>List</span>
+            </button>
+          </div>
+          <button class="box" title="Display options" data-act="options">
+            <i data-i="sliders"></i>
+          </button>
+          <button class="box" title="Show details" id="show" data-act="show">
+            <i data-i="panel"></i>
+          </button>
+        </div>
+        <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="table" hidden></div>
+        <div id="controls">
+          <div class="switch">
+            <button data-act="minus" title="Zoom out">
+              <i data-i="minus"></i></button
+            ><button id="percent" data-act="reset">100%</button
+            ><button data-act="plus" title="Zoom in">
+              <i data-i="plus"></i>
+            </button>
+          </div>
+          <button class="box" data-act="reset" title="Fit graph">
+            <i data-i="fit"></i>
+          </button>
+          <div class="spacer"></div>
+          <button
+            class="box"
+            data-act="heat"
+            title="Color by estimated complexity"
+          >
+            <i data-i="fire"></i>Heatmap
+          </button>
+          <button class="box" data-act="full" title="Toggle focus mode">
+            <i data-i="full"></i>
+          </button>
+        </div>
+      </section>
+      <aside></aside>
+    </main>
+    <dialog></dialog>
+    <input type="file" id="folder" webkitdirectory multiple hidden />
+    <div id="toast" role="status" hidden></div>
+    <script src="vendor/parser.js"></script>
+    <script src="vendor/icons.js"></script>
+    <script src="analyze.js"></script>
+    <script src="graph.js"></script>
+    <script src="app.js"></script>
+    <script src="events.js"></script>
+  </body>
+</html>
