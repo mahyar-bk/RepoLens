@@ -27,16 +27,9 @@ The bundled Orbit API is a synthetic example with 77 files and 158 internal link
 
 ## Explore Android
 
-**[Open the live HamArz map](https://mahyar-bk.github.io/RepoLens/?example=hamarz)** · [Source project](https://github.com/mahyar-bk/HamArz)
+Open an Android project and select the **Android project** card or the chip icon in the toolbar to see launcher activities, receivers, services, providers, declared permissions, SDK levels, Gradle libraries and detected Compose functions.
 
-[![Android launcher, layouts and resources in the HamArz map](android-preview.png)](https://mahyar-bk.github.io/RepoLens/?example=hamarz)
-
-Choose **Open repo → Explore HamArz** to load the public default branch. Click the **Android project** card or the chip icon in the toolbar to see launcher activities, receivers, services, providers, declared permissions, SDK levels, Gradle libraries and detected Compose functions.
-
-- Start at `SpScreen.java`. Follow **Dependencies → MainActivity.java → activity_main.xml** to see how a generated View Binding class connects code to a layout.
-- Inspect `PriceWidgetProvider.java` and follow its manifest metadata to `price_widget_info.xml` and `widget_price.xml`.
-- Search for resource IDs, types or asset filenames. Binary resources are matched by path only. Their contents are not downloaded.
-- The [tested revision](https://github.com/mahyar-bk/HamArz/tree/55c83a89241bfdcb35f7665db8bbaf1fd5082d64) produced 45 analyzed files, 78 directed links, 4 components and 5 layouts.
+Search for resource IDs, types or asset filenames. Binary resources are matched by path only. Their contents are not downloaded.
 
 ## Read the map
 
@@ -62,8 +55,6 @@ cd RepoLens
 node --test test.cjs languages.test.cjs
 node portable.cjs RepoLens.html
 ```
-
-For the optional integration test, set the environment variable `HAMARZ_DIR` to a local checkout of the tested revision before running the tests.
 
 The last two commands are optional. Use Node.js 22+ for tests and a portable single-file build. For GitHub Pages, serve the repository root from `main`.
 

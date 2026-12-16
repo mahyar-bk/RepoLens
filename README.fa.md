@@ -34,17 +34,9 @@
 
 ## بررسی یک برنامهٔ اندرویدی
 
-[نقشهٔ زندهٔ HamArz](https://mahyar-bk.github.io/RepoLens/?example=hamarz) · [کد پروژه](https://github.com/mahyar-bk/HamArz)
+پس از باز کردن پروژهٔ اندرویدی، کارت **Android project** یا آیکون تراشه را انتخاب کنید تا صفحهٔ شروع، مؤلفه‌های Manifest، مجوزهای اعلام‌شده، نسخه‌های SDK، کتابخانه‌های Gradle و توابع شناسایی‌شدهٔ Compose را ببینید.
 
-[![نقشهٔ واقعی پروژهٔ اندرویدی هم‌ارز](android-preview.png)](https://mahyar-bk.github.io/RepoLens/?example=hamarz)
-
-از منوی **Open repo** گزینهٔ **Explore HamArz** را بزنید. کارت **Android project** یا آیکون تراشه، صفحهٔ شروع، مؤلفه‌های Manifest، مجوزهای اعلام‌شده، نسخه‌های SDK، کتابخانه‌های Gradle و توابع شناسایی‌شدهٔ Compose را نشان می‌دهد.
-
-۱. از `SpScreen.java` شروع کنید و در **Dependencies** به `MainActivity.java` بروید. از آنجا با دنبال کردن View Binding به `activity_main.xml` می‌رسید.
-
-۲. در `PriceWidgetProvider.java` ارتباط ویجت را با `price_widget_info.xml` و سپس `widget_price.xml` دنبال کنید. برای تصاویر و فونت‌ها فقط مسیر فایل خوانده می‌شود.
-
-۳. در [نسخهٔ آزمایش‌شده](https://github.com/mahyar-bk/HamArz/tree/55c83a89241bfdcb35f7665db8bbaf1fd5082d64) تعداد ۴۵ فایل، ۷۸ ارتباط داخلی، ۴ مؤلفه و ۵ فایل چیدمان شناسایی شد.
+می‌توانید شناسهٔ منابع و نام فایل‌ها را جست‌وجو کنید. برای تصاویر و فونت‌ها فقط مسیر فایل خوانده می‌شود.
 
 ## راهنمای نقشه
 
@@ -84,8 +76,6 @@ node portable.cjs RepoLens.html
 ```
 
 <div dir="rtl">
-
-برای تست اختیاری HamArz، متغیر محیطی `HAMARZ_DIR` را روی مسیر پوشهٔ نسخهٔ آزمایش‌شده تنظیم کنید.
 
 تحلیل کد در `analyze.js`، `languages.js` و `android.js`، چیدمان نقشه در `graph.js`، نماها در `app.js` و رویدادهای رابط کاربری در `events.js` قرار دارند. برای گزارش خطا، یک ساختار پوشهٔ کوچک، دستور import، نتیجهٔ فعلی و نتیجهٔ مورد انتظار را بنویسید. کد خصوصی یا اطلاعات ورود را در گزارش نگذارید.
 
