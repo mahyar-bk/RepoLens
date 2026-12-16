@@ -5,12 +5,12 @@
 **Explore a codebase through its imports.**  
 **از روی وابستگی‌ها، ساختار پروژه را بشناسید.**
 
-[![Live demo](https://img.shields.io/badge/Explore_the_demo-51edce?style=for-the-badge&logo=github&logoColor=09151b)](https://mahyarbk2.github.io/RepoLens/)
-[![Download](https://img.shields.io/badge/Download_ZIP-202c40?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Mahyarbk2/RepoLens/archive/refs/heads/main.zip)
+[![Live demo](https://img.shields.io/badge/Explore_the_demo-51edce?style=for-the-badge&logo=github&logoColor=09151b)](https://mahyar-bk.github.io/RepoLens/)
+[![Download](https://img.shields.io/badge/Download_ZIP-202c40?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mahyar-bk/RepoLens/archive/refs/heads/main.zip)
 
 [English](README.md) · [فارسی](README.fa.md)
 
-[![RepoLens showing six modules and 77 files in the Orbit API demo](preview.png)](https://mahyarbk2.github.io/RepoLens/)
+[![RepoLens showing six modules and 77 files in the Orbit API demo](preview.png)](https://mahyar-bk.github.io/RepoLens/)
 
 </div>
 
@@ -22,7 +22,7 @@
 
 ## اولین گشت در نقشه
 
-۱. [دمو را باز کنید](https://mahyarbk2.github.io/RepoLens/) و روی دایرهٔ بنفش **routes** بزنید. هر نقطهٔ کوچک یک فایل است.
+۱. [دمو را باز کنید](https://mahyar-bk.github.io/RepoLens/) و روی دایرهٔ بنفش **routes** بزنید. هر نقطهٔ کوچک یک فایل است.
 
 ۲. با <kbd>Ctrl</kbd> + <kbd>K</kbd> عبارت `logger` را جست‌وجو کنید. فایل `src/utils/logger.ts` را انتخاب کنید. بخش **Imported by** نشان می‌دهد چه فایل‌هایی مستقیماً از آن استفاده می‌کنند. بخش **Imports** وابستگی‌های خود فایل را نشان می‌دهد.
 
@@ -44,7 +44,7 @@
 
 ## اجرای آفلاین
 
-[فایل ZIP](https://github.com/Mahyarbk2/RepoLens/archive/refs/heads/main.zip) را از حالت فشرده خارج کنید و `index.html` را در نسخهٔ جدید Chrome یا Edge باز کنید. دمو و تحلیل پوشه‌های محلی به نصب، حساب کاربری یا کلید API نیاز ندارند.
+[فایل ZIP](https://github.com/mahyar-bk/RepoLens/archive/refs/heads/main.zip) را از حالت فشرده خارج کنید و `index.html` را در نسخهٔ جدید Chrome یا Edge باز کنید. دمو و تحلیل پوشه‌های محلی به نصب، حساب کاربری یا کلید API نیاز ندارند.
 
 ## حریم خصوصی و محدودیت‌ها
 
@@ -61,7 +61,7 @@
 </div>
 
 ```sh
-git clone https://github.com/Mahyarbk2/RepoLens.git
+git clone https://github.com/mahyar-bk/RepoLens.git
 cd RepoLens
 node --test test.cjs
 node portable.cjs RepoLens.html

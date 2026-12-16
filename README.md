@@ -5,12 +5,12 @@
 **Explore a codebase through its imports.**  
 **از روی وابستگی‌ها، ساختار پروژه را بشناسید.**
 
-[![Live demo](https://img.shields.io/badge/Explore_the_demo-51edce?style=for-the-badge&logo=github&logoColor=09151b)](https://mahyarbk2.github.io/RepoLens/)
-[![Download](https://img.shields.io/badge/Download_ZIP-202c40?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Mahyarbk2/RepoLens/archive/refs/heads/main.zip)
+[![Live demo](https://img.shields.io/badge/Explore_the_demo-51edce?style=for-the-badge&logo=github&logoColor=09151b)](https://mahyar-bk.github.io/RepoLens/)
+[![Download](https://img.shields.io/badge/Download_ZIP-202c40?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mahyar-bk/RepoLens/archive/refs/heads/main.zip)
 
 [English](README.md) · [فارسی](README.fa.md)
 
-[![RepoLens showing six modules and 77 files in the Orbit API demo](preview.png)](https://mahyarbk2.github.io/RepoLens/)
+[![RepoLens showing six modules and 77 files in the Orbit API demo](preview.png)](https://mahyar-bk.github.io/RepoLens/)
 
 </div>
 
@@ -18,7 +18,7 @@ Where does a request enter this project? Which files depend on the helper you’
 
 ## Take a guided tour
 
-1. [Launch the demo](https://mahyarbk2.github.io/RepoLens/) and select the purple **routes** hub. Pick a dot to inspect a file.
+1. [Launch the demo](https://mahyar-bk.github.io/RepoLens/) and select the purple **routes** hub. Pick a dot to inspect a file.
 2. Press **Ctrl + K**, type `logger`, and choose `src/utils/logger.ts`. Check **Imported by** before changing a shared utility.
 3. Follow **Import path from entry** to see a shortest chain of resolved imports. Select a symbol to jump to its source.
 4. Choose **Open repo** and paste `sindresorhus/is`, a public GitHub URL, or choose **Open local folder**.
@@ -44,7 +44,7 @@ Drag to pan, scroll to zoom, press **0** to fit or **Esc** to go back. Switch to
 Download the ZIP above, extract it and open `index.html` in a recent Chrome or Edge browser. The demo and local import work offline. No install, account, API key or build step is required.
 
 ```sh
-git clone https://github.com/Mahyarbk2/RepoLens.git
+git clone https://github.com/mahyar-bk/RepoLens.git
 cd RepoLens
 node --test test.cjs
 node portable.cjs RepoLens.html
